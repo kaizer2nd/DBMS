@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>Checkout</title>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-bar">
+    <h1>Checkout</h1>
+    <div class="actions">
+      <a href="cart.html">Back to cart</a>
+    </div>
+  </div>
+
+  <div id="bill" class="bill-box"></div>
+
+  <h3>Enter Address</h3>
+  <textarea id="address" rows="4" placeholder="Enter your delivery address"></textarea>
+  <br><br>
+
+  <button onclick="placeOrder()">Place Order</button>
+</div>
+
+<script>
+const userId = localStorage.getItem("user_id");
+
+if (!userId) {
+  alert("Please login first");
+  window.location.href = "login.html";
+}
+
+const total = parseFloat(localStorage.getItem("cart_total")) || 0;
+
+// Charges
+const tax = total * 0.1; // 10% tax
+const delivery = 50;
+
+const finalAmount = total + tax + delivery;
+
+// Show bill
+document.getElementById("bill").innerHTML = `
+  <p>Subtotal: ₹${total.toFixed(2)}</p>
+  <p>Tax (10%): ₹${tax.toFixed(2)}</p>
+  <p>Delivery: ₹${delivery}</p>
+  <br>
+  <b>Total: ₹${finalAmount.toFixed(2)}</b>
+`;
+
+function placeOrder() {
+  const address = document.getElementById("address").value;
+
+  if (!address) {
+    alert("Please enter address");
+    return;
+  }
+
+  // Call backend to clear cart
+  fetch("http://localhost:3000/clear-cart", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      user_id: userId
+    })
+  })
+  .then(res => res.text())
+  .then(data => {
+    alert("Order placed successfully!");
+
+    // Clear local storage
+    localStorage.removeItem("cart_total");
+
+    // Redirect to home
+    window.location.href = "index.html";
+  })
+  .catch(err => {
+    alert("Error placing order");
+  });
+}
+</script>
+
+</body>
+</html>

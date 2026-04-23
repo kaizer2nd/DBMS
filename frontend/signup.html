@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>Signup</title>
+</head>
+<body>
+<div class="app-shell">
+  <div class="card auth-card">
+    <h2>Create Account</h2>
+    <p>Sign up to start shopping.</p>
+
+    <input id="name" placeholder="Name">
+    <br><br>
+    <input id="email" placeholder="Email">
+    <br><br>
+    <input id="password" type="password" placeholder="Password">
+    <br><br>
+
+    <button onclick="signup()">Sign Up</button>
+
+    <p style="margin-top: 12px;">Already a customer? <a href="login.html">Login</a></p>
+  </div>
+</div>
+
+<script>
+function signup() {
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  //Validation
+  if (!name || !email || !password) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  fetch("http://localhost:3000/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name, email, password }) //matches procedure
+  })
+  .then(res => res.text())
+  .then(data => {
+    alert(data);
+
+    // Redirect to login
+    window.location.href = "login.html";
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Error signing up");
+  });
+}
+</script>
+
+</body>
+</html>

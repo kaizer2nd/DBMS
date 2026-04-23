@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="styles.css">
+  <title>Cart</title>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-bar">
+    <h1>Your Cart</h1>
+    <div class="actions">
+      <a href="index.html">Back to products</a>
+    </div>
+  </div>
+
+  <div id="cart" class="cart-list"></div>
+  <h2 id="total"></h2>
+  <button onclick="goToCheckout()">Proceed to Checkout</button>
+</div>
+
+<script>
+
+
+let cartTotal = 0;
+const userId = parseInt(localStorage.getItem("user_id"));
+
+//redirect if not logged in
+if (!userId) {
+  alert("Please login first");
+  window.location.href = "login.html";
+}
+
+//Fetch cart items
+fetch("http://localhost:3000/cart/" + userId)
+  .then(res => res.json())
+  .then(data => {
+    const container = document.getElementById("cart");
+    container.innerHTML = ""; // clear previous
+
+    let total = 0;
+
+    data.forEach(item => {
+      total += parseFloat(item.price) * item.quantity;
+
+      const div = document.createElement("div");
+      div.className = "cart-item";
+      div.innerHTML = `
+        <img src="${item.image_url}" alt="${item.name}"/>
+        <div>
+          <h3>${item.name}</h3>
+          <p class="product-price">₹${item.price}</p>
+
+          <div class="qty-row">
+            <button class="qty-btn" ${item.quantity <= 1 ? "disabled" : ""}
+              onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</button> 
+            <span>${item.quantity}</span>
+            <button class="qty-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+          </div>
+
+          <button class="btn-danger" onclick="removeFromCart(${item.id})">Remove</button>
+        </div>
+      `;
+
+      container.appendChild(div);
+    });
+
+    cartTotal = total;
+
+    document.getElementById("total").innerText =
+      "Total: ₹" + total.toFixed(2);
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Error loading cart");
+  });
+
+
+//Remove item
+function removeFromCart(productId) {
+  fetch("http://localhost:3000/cart", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      user_id: userId,
+      product_id: productId
+    })
+  })
+  .then(res => res.text())
+  .then(data => {
+    alert(data);
+    location.reload();
+  });
+}
+
+
+//Update quantity
+function updateQuantity(productId, newQuantity) {
+  if (newQuantity <= 0) {
+    removeFromCart(productId);
+    return;
+  }
+
+  fetch("http://localhost:3000/cart", {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      user_id: userId,
+      product_id: productId,
+      quantity: newQuantity
+    })
+  })
+  .then(res => res.text())
+  .then(data => {
+    console.log(data);
+    location.reload();
+  });
+}
+
+
+// 🛒 Checkout
+function goToCheckout() {
+  console.log("Cart Total:", cartTotal);
+
+  if (cartTotal === 0) {
+    alert("Cart is empty");
+    return;
+  }
+
+  // Save total for checkout page
+  localStorage.setItem("cart_total", cartTotal);
+
+  // Redirect
+  window.location.href = "checkout.html";
+}
+
+</script>
+
+</body>
+</html>
