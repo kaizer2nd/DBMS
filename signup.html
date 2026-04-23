@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="styles.css">
+  <title>Signup</title>
+</head>
+<body>
+
+<h2>Create Account</h2>
+
+<input id="name" placeholder="Name"><br><br>
+<input id="email" placeholder="Email"><br><br>
+<input id="password" type="password" placeholder="Password"><br><br>
+
+<button onclick="signup()">Sign Up</button>
+
+<br><br>
+
+<p>Already a customer?</p>
+<a href="login.html">
+  <button>Login</button>
+</a>
+
+<script>
+function signup() {
+  const name = document.getElementById("name").value;
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  //Validation
+  if (!name || !email || !password) {
+    alert("Please fill all fields");
+    return;
+  }
+
+  fetch("http://localhost:3000/register", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ name, email, password }) //matches procedure
+  })
+  .then(res => res.text())
+  .then(data => {
+    alert(data);
+
+    // Redirect to login
+    window.location.href = "login.html";
+  })
+  .catch(err => {
+    console.error(err);
+    alert("Error signing up");
+  });
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="styles.css">
+  <title>Jayesh Retailers</title>
+</head>
+<body>
+
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+  
+  <h1>Products</h1>
+  
+  <div>
+    <a href="cart.html" style="margin-right:15px;">🛒 Cart</a>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+</div>
+
+<div id="products"></div>
+
+<script>
+const userId = localStorage.getItem("user_id");
+
+if (!userId) {
+  alert("Please login first");
+  window.location.href = "login.html";
+}
+fetch("http://localhost:3000/products")
+  .then(res => res.json())
+  .then(data => {
+    const container = document.getElementById("products");
+
+    data.forEach(p => {
+      const div = document.createElement("div");
+      div.innerHTML = `
+        <h3>${p.name}</h3>
+        <p>₹${p.price}</p>
+        <img src="${p.image_url}" width="100"/>
+        <br><br>
+        <button onclick="addToCart(${p.id})">Add to Cart</button>
+        <hr>
+      `;
+      container.appendChild(div);
+    });
+  });
+
+function addToCart(productId) {
+  fetch("http://localhost:3000/cart", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      user_id: localStorage.getItem("user_id"),
+      product_id: productId,
+      quantity: 1
+    })
+  })
+  .then(res => res.text())
+  .then(data => alert(data));
+}
+function logout() {
+
+  // Remove user session
+  localStorage.removeItem("user_id");
+
+  alert("Logged out successfully");
+
+  // Redirect to login page
+  window.location.href = "login.html";
+}
+</script>
